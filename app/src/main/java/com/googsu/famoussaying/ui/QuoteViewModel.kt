@@ -1,6 +1,5 @@
 package com.googsu.famoussaying.ui
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.googsu.famoussaying.api.QuoteApiClient
@@ -34,8 +33,8 @@ class QuoteViewModel : ViewModel() {
                 _error.value = null
                 val response = QuoteApiClient.quoteApi.getRandomQuote()
                 _currentQuote.value = Quote(
-                    text = response.text ?: "명언이 없습니다.",
-                    author = response.author ?: "작자 미상"
+                    text = response.text.orEmpty().ifBlank { "명언이 없습니다." },
+                    author = response.author.orEmpty().ifBlank { "작자 미상" }
                 )
             } catch (e: Exception) {
                 _error.value = "명언을 불러오는데 실패했습니다."
@@ -48,8 +47,8 @@ class QuoteViewModel : ViewModel() {
 
     fun toggleFavorite(quote: Quote) {
         val currentFavorites = _favoriteQuotes.value.toMutableList()
-        if (currentFavorites.any { it.text == quote.text && it.author == quote.author }) {
-            currentFavorites.removeAll { it.text == quote.text && it.author == quote.author }
+        if (currentFavorites.any { it.hasSameContent(quote) }) {
+            currentFavorites.removeAll { it.hasSameContent(quote) }
         } else {
             currentFavorites.add(quote)
         }
@@ -60,7 +59,11 @@ class QuoteViewModel : ViewModel() {
         _favoriteQuotes.value = quotes
     }
 
-    fun saveFavoriteQuotes(quotes: List<Quote>) {
-        _favoriteQuotes.value = quotes
-    }
-} 
+}
+
+private fun Quote.normalizedText(): String = text.orEmpty().ifBlank { "명언이 없습니다." }
+
+private fun Quote.normalizedAuthor(): String = author.orEmpty().ifBlank { "작자 미상" }
+
+private fun Quote.hasSameContent(other: Quote): Boolean =
+    normalizedText() == other.normalizedText() && normalizedAuthor() == other.normalizedAuthor()

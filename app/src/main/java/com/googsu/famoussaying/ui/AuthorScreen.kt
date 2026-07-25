@@ -1,5 +1,6 @@
 package com.googsu.famoussaying.ui
 
+import android.net.Uri
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -12,9 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 
@@ -58,7 +57,7 @@ fun AuthorScreen(
                             }
                         }
                         settings.apply {
-                            javaScriptEnabled = true
+                            javaScriptEnabled = false
                             domStorageEnabled = true
                             loadWithOverviewMode = true
                             useWideViewPort = true
@@ -68,7 +67,17 @@ fun AuthorScreen(
                 modifier = Modifier.fillMaxSize(),
                 update = { webView ->
                     isLoading = true
-                    val searchUrl = "https://ko.wikipedia.org/w/index.php?search=${author}&title=특수:검색&profile=advanced&fulltext=1&ns0=1"
+                    val searchUrl = Uri.Builder()
+                        .scheme("https")
+                        .authority("ko.wikipedia.org")
+                        .path("/w/index.php")
+                        .appendQueryParameter("search", author)
+                        .appendQueryParameter("title", "특수:검색")
+                        .appendQueryParameter("profile", "advanced")
+                        .appendQueryParameter("fulltext", "1")
+                        .appendQueryParameter("ns0", "1")
+                        .build()
+                        .toString()
                     webView.loadUrl(searchUrl)
                 }
             )
