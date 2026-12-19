@@ -16,32 +16,32 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = CoralLight, onPrimary = androidx.compose.ui.graphics.Color(0xFF650B2A),
+    primaryContainer = androidx.compose.ui.graphics.Color(0xFF512333), onPrimaryContainer = CoralLight,
+    secondary = CoralLight, secondaryContainer = androidx.compose.ui.graphics.Color(0xFF512333),
+    onSecondaryContainer = CoralLight,
+    background = androidx.compose.ui.graphics.Color(0xFF171717),
+    surface = androidx.compose.ui.graphics.Color(0xFF222222),
+    onBackground = androidx.compose.ui.graphics.Color(0xFFF5F5F5),
+    onSurface = androidx.compose.ui.graphics.Color(0xFFF5F5F5),
+    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFFBBBBBB),
+    outlineVariant = androidx.compose.ui.graphics.Color(0xFF3D3D3D)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = Coral, onPrimary = Paper,
+    primaryContainer = androidx.compose.ui.graphics.Color(0xFFFFE8EE), onPrimaryContainer = Coral,
+    secondary = Coral, secondaryContainer = androidx.compose.ui.graphics.Color(0xFFFFE8EE),
+    onSecondaryContainer = Coral,
+    background = SoftPaper, surface = Paper, onBackground = Ink, onSurface = Ink,
+    onSurfaceVariant = MutedInk, outlineVariant = Hairline
 )
 
 @Composable
 fun FamousSayingTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -56,8 +56,10 @@ fun FamousSayingTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
+            window.statusBarColor = colorScheme.background.toArgb()
+            window.navigationBarColor = colorScheme.surface.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }
 

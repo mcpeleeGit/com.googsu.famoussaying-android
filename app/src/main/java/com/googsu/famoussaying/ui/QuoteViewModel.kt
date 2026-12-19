@@ -1,6 +1,11 @@
 package com.googsu.famoussaying.ui
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.googsu.famoussaying.data.noteKey
 import androidx.lifecycle.viewModelScope
 import com.googsu.famoussaying.api.QuoteApiClient
 import com.googsu.famoussaying.data.Quote
@@ -9,7 +14,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class QuoteViewModel : ViewModel() {
+class QuoteViewModel(application: Application) : AndroidViewModel(application) {
+    private val notePreferences = application.getSharedPreferences("QuoteNotes", Context.MODE_PRIVATE)
+    private val gson = Gson()
+    private val _notes = MutableStateFlow<Map<String, String>>(runCatching {
+        val type = object : TypeToken<Map<String, String>>() {}.type
+        gson.fromJson<Map<String, String>>(notePreferences.getString("notes", "{}"), type) ?: emptyMap()
+    }.getOrDefault(emptyMap()))
+    val notes: StateFlow<Map<String, String>> = _notes.asStateFlow()
+
+    fun saveNote(quote: Quote, text: String) {
+        val updated = _notes.value.toMutableMap()
+        val note = text.trim()
+        if (note.isEmpty()) updated.remove(quote.noteKey()) else updated[quote.noteKey()] = note
+        notePreferences.edit().putString("notes", gson.toJson(updated)).apply()
+        _notes.value = updated
+        if (note.isNotEmpty() && _favoriteQuotes.value.none { it.hasSameContent(quote) }) {
+            toggleFavorite(quote)
+        }
+    }
+
     private val _currentQuote = MutableStateFlow<Quote?>(null)
     val currentQuote: StateFlow<Quote?> = _currentQuote.asStateFlow()
 
